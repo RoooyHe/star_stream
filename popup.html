@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <title>My First Extension</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Star Stream</h1>
+<div class="button-container">
+    <div class="buttons">
+        <button id="previewBookmarks">预览内容</button>
+        <button id="exportBookmarks">导出收藏夹为MD</button>
+    </div>
+    <div class="buttons single-button">
+        <button id="openNewTab">打开新标签页</button>
+    </div>
+</div>
+<div id="previewContainer" style="display: none;">
+    <h2>预览</h2>
+    <div id="previewContent" style="max-height: 300px; overflow-y: auto; text-align: left; border: 1px solid #ccc; padding: 10px; margin-top: 10px; white-space: pre-wrap; font-family: monospace; font-size: 12px;"></div>
+</div>
+<div id="status"></div>
+<script src="popup.js"></script>
+</body>
+</html>
