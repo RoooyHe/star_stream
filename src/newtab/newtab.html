@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Star Stream - 新标签页</title>
-    <link rel="stylesheet" href="newtab.css">
+    <link rel="stylesheet" href="../../public/newtab.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -126,13 +126,17 @@
         </div>
         <div class="setting-group">
             <h3>其他</h3>
-            <div class="setting-item">
-                <label for="showFavicons">显示网站图标:</label>
-                <input type="checkbox" id="showFavicons" checked>
+            <div class="setting-item setting-item-checkbox">
+                <label for="showFavicons">
+                    <input type="checkbox" id="showFavicons" checked>
+                    显示网站图标
+                </label>
             </div>
-            <div class="setting-item">
-                <label for="openInNewTab">在新标签页中打开链接:</label>
-                <input type="checkbox" id="openInNewTab" checked>
+            <div class="setting-item setting-item-checkbox">
+                <label for="openInNewTab">
+                    <input type="checkbox" id="openInNewTab" checked>
+                    在新标签页中打开链接
+                </label>
             </div>
             <div class="setting-item">
                 <label for="defaultSearchEngine">默认搜索引擎:</label>
@@ -153,7 +157,6 @@
     </div>
 </div>
 
-<script src="lunar.js"></script>
-<script src="newtab.js"></script>
+<script type="module" src="../../dist/newtab/newtab.js"></script>
 </body>
 </html>

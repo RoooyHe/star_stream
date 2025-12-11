@@ -1,21 +1,50 @@
 {
   "manifest_version": 3,
-  "name": "Star Stream",
-  "version": "1.0",
-  "description": "美观的书签新标签页",
+  "name": "Star Stream - 美观书签新标签页",
+  "short_name": "Star Stream",
+  "version": "1.0.0",
+  "description": "Star Stream 是一个美观的 Chrome 浏览器扩展，为用户提供个性化的书签新标签页体验。支持网格/列表视图、智能搜索、待办事项管理和自定义背景。",
+  "homepage_url": "https://github.com/yourusername/StarStream",
+
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "src/popup/popup.html",
+    "default_title": "导出书签"
   },
+
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "dist/background/background.js"
   },
+
   "chrome_url_overrides": {
-    "newtab": "newtab.html"
+    "newtab": "src/newtab/newtab.html"
   },
-  "permissions": ["activeTab", "bookmarks", "storage"],
+
+  "permissions": [
+    "activeTab",
+    "bookmarks",
+    "storage",
+    "tabs"
+  ],
+
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+
   "icons": {
-    "16": "icons/icon.svg",
-    "48": "icons/icon.svg",
-    "128": "icons/icon.svg"
-  }
+    "16": "public/icons/icon.svg",
+    "48": "public/icons/icon.svg",
+    "128": "public/icons/icon.svg"
+  },
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+
+  "web_accessible_resources": [
+    {
+      "resources": ["public/icons/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
 }

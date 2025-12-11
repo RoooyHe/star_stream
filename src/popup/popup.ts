@@ -1,21 +1,36 @@
 // DOM加载完成后初始化
+import type { BookmarkTreeNode } from '../types/chrome';
+
 document.addEventListener('DOMContentLoaded', function() {
     // 初始化预览按钮事件
-    document.getElementById('previewBookmarks').addEventListener('click', previewBookmarks);
+    const previewBtn = document.getElementById('previewBookmarks');
+    const openTabBtn = document.getElementById('openNewTab');
+    const exportBtn = document.getElementById('exportBookmarks');
+    
+    if (previewBtn) {
+        previewBtn.addEventListener('click', previewBookmarks);
+    }
     
     // 初始化打开新标签页按钮事件
-    document.getElementById('openNewTab').addEventListener('click', openNewTabPage);
+    if (openTabBtn) {
+        openTabBtn.addEventListener('click', openNewTabPage);
+    }
+    
+    // 导出收藏夹为Markdown文件
+    if (exportBtn) {
+        exportBtn.addEventListener('click', exportBookmarks);
+    }
 });
 
 // 打开新标签页
-function openNewTabPage() {
+function openNewTabPage(): void {
     // 使用chrome.runtime.getURL获取扩展中newtab.html的完整URL
     chrome.tabs.create({ url: chrome.runtime.getURL('newtab.html') });
     showStatus('已打开新标签页');
 }
 
 // 显示状态信息
-function showStatus(message, isError = false) {
+function showStatus(message: string, isError: boolean = false): void {
     const statusDiv = document.getElementById('status');
     if (statusDiv) {
         statusDiv.textContent = message;
@@ -25,11 +40,11 @@ function showStatus(message, isError = false) {
 }
 
 // 预览书签Markdown内容
-function previewBookmarks() {
+function previewBookmarks(): void {
     showStatus('正在生成预览...');
     
     try {
-        chrome.bookmarks.getTree(function(bookmarkTreeNodes) {
+        chrome.bookmarks.getTree(function(bookmarkTreeNodes: BookmarkTreeNode[]) {
             try {
                 if (!bookmarkTreeNodes || bookmarkTreeNodes.length === 0) {
                     showStatus('获取到的收藏夹数据为空', true);
@@ -51,27 +66,32 @@ function previewBookmarks() {
                 const previewContainer = document.getElementById('previewContainer');
                 const previewContent = document.getElementById('previewContent');
                 
-                previewContent.textContent = markdown;
-                previewContainer.style.display = 'block';
+                if (previewContent) {
+                    previewContent.textContent = markdown;
+                }
+                
+                if (previewContainer) {
+                    previewContainer.style.display = 'block';
+                }
                 
                 showStatus('预览生成成功！');
-            } catch (error) {
+            } catch (error: any) {
                 console.error('处理书签数据时出错:', error);
                 showStatus('处理书签数据时出错: ' + error.message, true);
             }
         });
-    } catch (error) {
+    } catch (error: any) {
         console.error('获取书签树时出错:', error);
         showStatus('获取书签树时出错: ' + error.message, true);
     }
 }
 
 // 导出收藏夹为Markdown文件
-document.getElementById('exportBookmarks').addEventListener('click', function() {
+function exportBookmarks(): void {
     showStatus('正在获取收藏夹数据...');
     
     try {
-        chrome.bookmarks.getTree(function(bookmarkTreeNodes) {
+        chrome.bookmarks.getTree(function(bookmarkTreeNodes: BookmarkTreeNode[]) {
             try {
                 if (!bookmarkTreeNodes || bookmarkTreeNodes.length === 0) {
                     showStatus('获取到的收藏夹数据为空', true);
@@ -112,19 +132,19 @@ document.getElementById('exportBookmarks').addEventListener('click', function() 
                     URL.revokeObjectURL(url);
                     showStatus('收藏夹导出成功！');
                 }, 100);
-            } catch (error) {
+            } catch (error: any) {
                 console.error('处理书签数据时出错:', error);
                 showStatus('处理书签数据时出错: ' + error.message, true);
             }
         });
-    } catch (error) {
+    } catch (error: any) {
         console.error('获取书签树时出错:', error);
         showStatus('获取书签树时出错: ' + error.message, true);
     }
-});
+}
 
 // 递归生成Markdown格式的收藏夹内容
-function generateMarkdown(bookmarkNodes, level = 0) {
+function generateMarkdown(bookmarkNodes: BookmarkTreeNode[], level: number = 0): string {
     let markdown = '';
     
     for (let i = 0; i < bookmarkNodes.length; i++) {
@@ -160,14 +180,14 @@ function generateMarkdown(bookmarkNodes, level = 0) {
 }
 
 // 转义Markdown特殊字符
-function escapeMarkdown(text) {
+function escapeMarkdown(text: string): string {
     return text
         .replace(/\[/g, '\\[')
         .replace(/]/g, '\\]')
         .replace(/\(/g, '\\(')
         .replace(/\)/g, '\\)')
         .replace(/\*/g, '\\*')
-        .replace(/\_/g, '\\_')
-        .replace(/\#/g, '\\#')
+        .replace(/_/g, '\\_')
+        .replace(/#/g, '\\#')
         .replace(/\|/g, '\\|');
 }
