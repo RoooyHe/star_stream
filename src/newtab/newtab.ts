@@ -1,5 +1,5 @@
 // === 全局变量 ===
-import { Bookmark, Settings, Task, WeeklyTodos } from '../types/index.js';
+import {Bookmark, Settings, Task, WeeklyTodos} from '../types';
 import LunarCalendar from '../utils/lunar.js';
 
 let currentFolderId: string = '0'; // 当前文件夹ID，默认为书签栏
@@ -35,12 +35,14 @@ const Utils = {
             '"': '&quot;',
             "'": '&#039;'
         };
-        return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        return text.replace(/[&<>"']/g, function (m) {
+            return map[m];
+        });
     },
 
     // 格式化日期时间
     formatDateTime(date: Date): string {
-        return `${date.getFullYear()}-${(date.getMonth()+1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
     },
 
     // 获取URL的域名部分
@@ -58,18 +60,18 @@ const Utils = {
 const DateTime = {
     // 中国节日列表
     festivals: [
-        { name: "元旦", month: 1, day: 1 },
-        { name: "情人节", month: 2, day: 14 },
-        { name: "春节", isLunar: true, month: 1, day: 1 },
-        { name: "元宵节", isLunar: true, month: 1, day: 15 },
-        { name: "清明节", month: 4, day: 5 },
-        { name: "劳动节", month: 5, day: 1 },
-        { name: "端午节", isLunar: true, month: 5, day: 5 },
-        { name: "七夕节", isLunar: true, month: 7, day: 7 },
-        { name: "中秋节", isLunar: true, month: 8, day: 15 },
-        { name: "国庆节", month: 10, day: 1 },
-        { name: "重阳节", isLunar: true, month: 9, day: 9 },
-        { name: "圣诞节", month: 12, day: 25 }
+        {name: "元旦", month: 1, day: 1},
+        {name: "情人节", month: 2, day: 14},
+        {name: "春节", isLunar: true, month: 1, day: 1},
+        {name: "元宵节", isLunar: true, month: 1, day: 15},
+        {name: "清明节", month: 4, day: 5},
+        {name: "劳动节", month: 5, day: 1},
+        {name: "端午节", isLunar: true, month: 5, day: 5},
+        {name: "七夕节", isLunar: true, month: 7, day: 7},
+        {name: "中秋节", isLunar: true, month: 8, day: 15},
+        {name: "国庆节", month: 10, day: 1},
+        {name: "重阳节", isLunar: true, month: 9, day: 9},
+        {name: "圣诞节", month: 12, day: 25}
     ] as const,
 
     // 更新时间和日期显示
@@ -109,7 +111,7 @@ const DateTime = {
             if (!(festival as any).isLunar) {
                 // 公历节日
                 festivalDate = new Date(currentYear, festival.month - 1, festival.day);
-                
+
                 // 如果今年的节日已经过了，计算明年的
                 if (festivalDate < today) {
                     festivalDate.setFullYear(currentYear + 1);
@@ -118,9 +120,9 @@ const DateTime = {
                 // 农历节日 - 计算今年的公历日期
                 const solarDate = LunarCalendar.getLunarFestivalDate(currentYear, festival.month, festival.day);
                 if (!solarDate) return; // 如果转换失败，跳过
-                
+
                 festivalDate = new Date(solarDate.year, solarDate.month - 1, solarDate.day);
-                
+
                 // 如果今年的节日已经过了，计算明年的
                 if (festivalDate < today) {
                     const nextYearSolarDate = LunarCalendar.getLunarFestivalDate(currentYear + 1, festival.month, festival.day);
@@ -128,11 +130,11 @@ const DateTime = {
                     festivalDate = new Date(nextYearSolarDate.year, nextYearSolarDate.month - 1, nextYearSolarDate.day);
                 }
             }
-            
+
             // 计算相差天数
             const diffTime = festivalDate.getTime() - today.getTime();
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            
+
             if (diffDays < minDays) {
                 minDays = diffDays;
                 nextFestival = {
@@ -150,7 +152,7 @@ const DateTime = {
     updateNextFestival(): void {
         const nextFestival = this.getNextFestival();
         const festivalElement = document.getElementById('nextFestival');
-        
+
         if (festivalElement && nextFestival) {
             festivalElement.textContent = `距离${nextFestival.name}还有${nextFestival.daysLeft}天`;
             festivalElement.style.display = 'block';
@@ -268,7 +270,7 @@ const Bookmarks = {
     render(bookmarks: Bookmark[]): void {
         const bookmarksContent = document.getElementById('bookmarksContent');
         if (!bookmarksContent) return;
-        
+
         const isGridView = bookmarksContent.classList.contains('grid-view');
 
         if (bookmarks.length === 0) {
@@ -382,7 +384,7 @@ const Bookmarks = {
     updateFolderPath(): void {
         const folderPath = document.getElementById('folderPath');
         if (!folderPath) return;
-        
+
         if (currentFolderId === '0') {
             folderPath.innerHTML = '<span class="path-item" data-id="0">根目录</span>';
             return;
@@ -446,7 +448,7 @@ const Search = {
     handleSearch(): void {
         const searchInput = document.getElementById('searchInput');
         if (!searchInput) return;
-        
+
         const searchTerm = (searchInput as HTMLInputElement).value.trim();
         const searchEnginesList = document.getElementById('searchEnginesList');
 
@@ -560,7 +562,7 @@ const View = {
         });
 
         // 根据视图类型设置相应状态
-        switch(viewType) {
+        switch (viewType) {
             case 'grid':
                 bookmarksContent.classList.add('grid-view');
                 if (gridViewBtn) gridViewBtn.classList.add('active');
@@ -746,7 +748,7 @@ const Todo = {
         const sunday = new Date(monday);
         sunday.setDate(monday.getDate() + 6);
 
-        return `${monday.getMonth()+1}月${monday.getDate()}日 - ${sunday.getMonth()+1}月${sunday.getDate()}日`;
+        return `${monday.getMonth() + 1}月${monday.getDate()}日 - ${sunday.getMonth() + 1}月${sunday.getDate()}日`;
     },
 
     // 设置Todo事件监听
@@ -954,14 +956,14 @@ const Settings = {
     handleBackgroundTypeChange(): void {
         const backgroundSelect = document.getElementById('backgroundSelect');
         if (!backgroundSelect) return;
-        
+
         const backgroundType = (backgroundSelect as HTMLSelectElement).value;
 
         // 隐藏所有相关设置
         const colorPickerContainer = document.getElementById('colorPickerContainer');
         const gradientPickerContainer = document.getElementById('gradientPickerContainer');
         const imageUrlContainer = document.getElementById('imageUrlContainer');
-        
+
         if (colorPickerContainer) colorPickerContainer.style.display = 'none';
         if (gradientPickerContainer) gradientPickerContainer.style.display = 'none';
         if (imageUrlContainer) imageUrlContainer.style.display = 'none';
@@ -1209,7 +1211,7 @@ const EventListeners = {
         const gridViewBtn = document.getElementById('gridViewBtn');
         const listViewBtn = document.getElementById('listViewBtn');
         const todoViewBtn = document.getElementById('todoViewBtn');
-        
+
         if (gridViewBtn) gridViewBtn.addEventListener('click', () => View.switchView('grid'));
         if (listViewBtn) listViewBtn.addEventListener('click', () => View.switchView('list'));
         if (todoViewBtn) todoViewBtn.addEventListener('click', () => View.switchView('todo'));
@@ -1218,7 +1220,7 @@ const EventListeners = {
         const searchInput = document.getElementById('searchInput');
         if (searchInput) {
             searchInput.addEventListener('input', () => Search.handleSearch());
-            searchInput.addEventListener('focus', function() {
+            searchInput.addEventListener('focus', function () {
                 const searchTerm = (this as HTMLInputElement).value.trim();
                 if (searchTerm !== '') {
                     const searchEnginesList = document.getElementById('searchEnginesList');
@@ -1300,7 +1302,7 @@ const EventListeners = {
         // 设置面板
         const settingsBtn = document.getElementById('settingsBtn');
         const closeSettings = document.getElementById('closeSettings');
-        
+
         if (settingsBtn) settingsBtn.addEventListener('click', () => Settings.togglePanel());
         if (closeSettings) closeSettings.addEventListener('click', () => Settings.togglePanel());
 
@@ -1313,7 +1315,7 @@ const EventListeners = {
         // 每行显示数量滑块
         const itemsPerRowSlider = document.getElementById('itemsPerRow');
         const itemsPerRowValue = document.getElementById('itemsPerRowValue');
-        
+
         if (itemsPerRowSlider && itemsPerRowValue) {
             itemsPerRowSlider.addEventListener('input', function () {
                 itemsPerRowValue.textContent = (this as HTMLInputElement).value;

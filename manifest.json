@@ -32,9 +32,9 @@
   ],
 
   "icons": {
-    "16": "public/icons/icon.svg",
-    "48": "public/icons/icon.svg",
-    "128": "public/icons/icon.svg"
+    "16": "public/icons/logo.png",
+    "48": "public/icons/logo.png",
+    "128": "public/icons/logo.png"
   },
 
   "content_security_policy": {
