@@ -4,7 +4,7 @@
   "short_name": "Star Stream",
   "version": "1.0.0",
   "description": "Star Stream 是一个美观的 Chrome 浏览器扩展，为用户提供个性化的书签新标签页体验。支持网格/列表视图、智能搜索、待办事项管理和自定义背景。",
-  "homepage_url": "https://github.com/yourusername/StarStream",
+  "homepage_url": "https://github.com/RoooyHe/star_stream",
 
   "action": {
     "default_popup": "src/popup/popup.html",
