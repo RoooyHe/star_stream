@@ -1,5 +1,5 @@
 // 农历日期转换模块
-import { LunarDate, SolarDate } from '../types';
+import type { LunarDate, SolarDate } from '../types'
 
 const LunarCalendar = {
     // 农历数据，从1900年到2100年，每个元素的存储格式如下：
@@ -68,53 +68,74 @@ const LunarCalendar = {
             return -1;
         }
 
-        // 未传参，获得当天
-        let objDate: Date;
-        if (!year) {
-            objDate = new Date();
-        } else {
-            objDate = new Date(year, parseInt(month as any) - 1, day);
+        let offset = 0;
+        for (let i = 1900; i < year; i++) {
+            offset += this.lunarYearDays(i);
         }
 
-        let i: number, leap = 0, temp = 0;
-        // 修正ymd参数
-        year = objDate.getFullYear();
-        month = objDate.getMonth() + 1;
-        day = objDate.getDate();
+        let leap = this.leapMonth(year);
+        let isLeap = false;
 
-        // 计算距离1900.1.31的天数
-        let offset = (Date.UTC(objDate.getFullYear(), objDate.getMonth(), objDate.getDate()) - Date.UTC(1900, 0, 31)) / 86400000;
+        for (let i = 1; i < month; i++) {
+            if (!isLeap && leap > 0 && i === (leap + 1)) {
+                --i;
+                isLeap = true;
+            } else {
+                offset += this.monthDays(year, i);
+            }
 
-        for (i = 1900; i < 2101 && offset > 0; i++) {
+            if (isLeap && i === (leap + 1)) {
+                isLeap = false;
+            }
+        }
+
+        // 转换闰月
+        if (leap > 0 && month === (leap + 1) && !isLeap) {
+            isLeap = true;
+            offset += this.monthDays(year, month);
+        } else if (isLeap) {
+            offset += this.leapDays(year);
+        }
+
+        offset += day - 1;
+
+        // 1900年1月31日是农历正月初一
+        let baseDate = new Date(1900, 0, 31);
+        let objDate = new Date(year, month - 1, day);
+
+        if (objDate < baseDate) {
+            return -1;
+        }
+
+        offset = Math.floor((objDate.getTime() - baseDate.getTime()) / 86400000);
+
+        let temp = 0;
+        for (let i = 1900; i < 2101 && offset > 0; i++) {
             temp = this.lunarYearDays(i);
             offset -= temp;
         }
 
         if (offset < 0) {
             offset += temp;
-            i--;
         }
 
-        // 农历年
-        const lunarYear = i;
+        let year2 = year;
+        let month2 = 1;
+        let day2 = 1;
 
-        // 闰哪个月
-        leap = this.leapMonth(i);
-        let isLeap = false;
+        leap = this.leapMonth(year2);
+        isLeap = false;
 
-        // 用当年的天数offset，逐个减去每月（农历）的天数，求出当天是本月的第几天
-        let lunarMonth: number, lunarDay: number;
+        let i = 1;
         for (i = 1; i < 13 && offset > 0; i++) {
-            // 闰月
             if (leap > 0 && i === (leap + 1) && !isLeap) {
                 --i;
                 isLeap = true;
-                temp = this.leapDays(lunarYear);
+                temp = this.leapDays(year2);
             } else {
-                temp = this.monthDays(lunarYear, i);
+                temp = this.monthDays(year2, i);
             }
 
-            // 解除闰月
             if (isLeap && i === (leap + 1)) {
                 isLeap = false;
             }
@@ -122,7 +143,6 @@ const LunarCalendar = {
             offset -= temp;
         }
 
-        // offset为0时，并且刚才计算的月份是闰月，要校正
         if (offset === 0 && leap > 0 && i === leap + 1) {
             if (isLeap) {
                 isLeap = false;
@@ -132,48 +152,37 @@ const LunarCalendar = {
             }
         }
 
-        // offset小于0时，也要校正
         if (offset < 0) {
             offset += temp;
             --i;
         }
 
-        // 农历月
-        lunarMonth = i;
-        // 农历日
-        lunarDay = offset + 1;
+        month2 = i;
+        day2 = offset + 1;
 
         return {
-            lunarYear,
-            lunarMonth,
-            lunarDay,
-            isLeap
+            year: year2,
+            month: month2,
+            day: day2,
+            isLeap: isLeap,
+            leapMonth: leap
         };
     },
 
     // 农历转公历
     lunar2solar(year: number, month: number, day: number, isLeap: boolean = false): SolarDate | number {
-        // 参数区间1900.1.1~2100.12.31
+        // 参数区间1900.1.31~2100.12.31
         if (year < 1900 || year > 2100) {
             return -1;
         }
 
-        // 农历月份是闰月，需要校正
-        let leapMonth = this.leapMonth(year);
-
-        // 传参要求计算该闰月公历 但该年得出的闰月与传参的月份并不同
-        if (isLeap && leapMonth !== month) {
-            return -1;
-        }
-
-        // 超出了最大极限值
         if (month > 12 || month < 1) {
             return -1;
         }
 
         // 农历天数限制
-        let monthDays = isLeap ? this.leapDays(year) : this.monthDays(year, month);
-        if (day > monthDays) {
+        let monthDayCount = isLeap ? this.leapDays(year) : this.monthDays(year, month);
+        if (day > monthDayCount) {
             return -1;
         }
 
@@ -219,8 +228,7 @@ const LunarCalendar = {
     },
 
     // 缓存当年农历节日日期
-    festivalCache: {} as { [key: string]: any }
+    festivalCache: {} as Record<string, SolarDate | null>
 };
 
-// 导出模块
 export default LunarCalendar;

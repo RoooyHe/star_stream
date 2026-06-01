@@ -41,6 +41,9 @@
     "node_modules",
     "dist",
     "build",
-    ".plasmo"
+    ".plasmo",
+    "src/newtab",
+    "src/popup",
+    "src/background"
   ]
 }
