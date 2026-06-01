@@ -1,25 +1,46 @@
 {
-  "name": "star-stream",
-  "version": "1.0.0",
+  "name": "Star Stream - 美观书签新标签页",
+  "displayName": "Star Stream",
+  "version": "2.0.0",
   "description": "A beautiful Chrome extension for bookmark management with TypeScript and Tailwind CSS",
-  "main": "index.js",
   "scripts": {
-    "build": "tsc && npm run build:css",
-    "build:css": "tailwindcss -i ./src/newtab/newtab.css -o ./public/newtab.css",
-    "dev": "concurrently \"tsc -w\" \"tailwindcss -i ./src/newtab/newtab.css -o ./public/newtab.css --watch\""
+    "dev": "plasmo dev",
+    "build": "plasmo build",
+    "preview": "plasmo preview"
   },
   "keywords": [
     "chrome-extension",
     "typescript",
     "tailwindcss",
-    "bookmarks"
+    "bookmarks",
+    "plasmo"
   ],
   "author": "Star Stream Team",
   "license": "MIT",
+  "manifest": {
+    "name": "Star Stream - 美观书签新标签页",
+    "short_name": "Star Stream",
+    "homepage_url": "https://github.com/RoooyHe/star_stream",
+    "permissions": ["activeTab", "bookmarks", "storage", "tabs"],
+    "host_permissions": ["https://*/*", "http://*/*"],
+    "content_security_policy": {
+      "extension_pages": "script-src 'self'; object-src 'self'"
+    }
+  },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.0",
     "@types/chrome": "^0.0.244",
+    "@types/react": "^19.2.15",
+    "@types/react-dom": "^19.2.3",
     "concurrently": "^8.2.0",
-    "tailwindcss": "^3.3.3",
-    "typescript": "^5.2.2"
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@plasmohq/storage": "^1.15.0",
+    "plasmo": "^0.90.5",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "zustand": "^5.0.14"
   }
 }
